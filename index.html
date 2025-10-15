@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mikejay Ventures</title>
+  <style>
+    :root{
+      --bg: #f7ead1; /* light (tinted brown) */
+      --accent: #8b5e3c; /* brown tint */
+      --text: #2b1f1a;
+      --card: rgba(255,255,255,0.7);
+      --blur-amount: 12px;
+    }
+    [data-theme="dark"]{
+      --bg: #1a0f0f; /* reddish black */
+      --accent: #6b1f1f;
+      --text: #f6eee9;
+      --card: rgba(0,0,0,0.5);
+      --blur-amount: 10px;
+    }
+    *{box-sizing:border-box}
+    body,html{height:100%;margin:0;font-family: 'Segoe UI', Roboto, Arial, sans-serif;color:var(--text);background:var(--bg);}
+
+    /* COMMON LAYOUT */
+    .app{height:100%;display:flex;flex-direction:column}
+    header{display:flex;justify-content:flex-end;align-items:center;padding:14px 20px;gap:12px}
+    main{flex:1;padding:24px}
+    footer.site-footer{text-align:center;padding:12px;background:transparent}
+
+    /* WELCOME PAGE */
+    .welcome{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .welcome::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,#fff6b3, #ffe27a);filter:blur(18px);transform:scale(1.2)}
+    .welcome .stage{position:relative;z-index:2;text-align:center}
+
+    /* 3D logo-like text */
+    .logo3d{font-size:clamp(36px,8vw,96px);font-weight:900;letter-spacing:2px;display:inline-block;padding:12px 28px;background:linear-gradient(180deg,#fff,#ffe6b0);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.12);transform-style:preserve-3d;perspective:800px}
+    .logo3d span{display:inline-block;transform-origin:center;animation:float 6s ease-in-out infinite}
+    .logo3d span:nth-child(odd){animation-direction:alternate}
+    @keyframes float{0%{transform:rotateX(0) rotateY(0) translateZ(0)}25%{transform:rotateX(5deg) rotateY(-6deg) translateZ(18px)}50%{transform:rotateX(0) rotateY(0) translateZ(0)}75%{transform:rotateX(-5deg) rotateY(6deg) translateZ(18px)}100%{transform:rotateX(0) rotateY(0) translateZ(0)}}
+
+    .welcome p.lead{margin-top:14px;font-size:18px;opacity:0.9}
+    .hero-actions{margin-top:20px;display:flex;gap:12px;justify-content:center}
+    .btn{appearance:none;border:0;padding:12px 18px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn-primary{background:var(--accent);color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,0.12)}
+    .btn-ghost{background:transparent;border:2px solid rgba(0,0,0,0.08)}
+
+    footer.welcome-footer{position:absolute;left:0;right:0;bottom:8px;z-index:3;text-align:center;font-size:13px}
+
+    /* REGISTER PAGE */
+    .card{max-width:680px;margin:0 auto;background:var(--card);backdrop-filter:blur(var(--blur-amount));padding:28px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.08)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:block;margin-bottom:6px;font-weight:800;font-style:italic}
+    input[type="text"],input[type="password"],select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);font-weight:700}
+    .full{grid-column:1 / -1}
+    .muted{font-size:13px;color:rgba(0,0,0,0.6)}
+
+    /* HOMEPAGE */
+    .top-right{position:fixed;right:22px;top:18px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:50}
+    .username-tag{background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.35));padding:8px 12px;border-radius:14px;font-weight:800;backdrop-filter:blur(6px)}
+    .menu-btn{position:relative}
+    .menu-btn button{padding:8px 12px;border-radius:10px;border:0;cursor:pointer}
+    .menu-dropdown{position:absolute;right:0;top:40px;background:var(--card);backdrop-filter:blur(var(--blur-amount));padding:10px;border-radius:10px;display:none;flex-direction:column;gap:8px;min-width:160px}
+    .menu-dropdown.show{display:flex}
+    .goods-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+    .product{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.6));box-shadow:0 6px 18px rgba(0,0,0,0.06);min-height:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:800}
+
+    /* ABOUT & CONTACT pages */
+    .page-back{position:fixed;left:18px;top:18px;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .about{background:linear-gradient(180deg,#fff9b0,#fff5a0);min-height:100vh;padding:40px}
+    .contact{background:linear-gradient(180deg,#ffffff,#f8f7f5);min-height:100vh;padding:40px}
+
+    /* small screens */
+    @media (max-width:900px){
+      .form-grid{grid-template-columns:1fr}
+      .goods-grid{grid-template-columns:1fr}
+      .top-right{position:fixed;right:10px;top:10px}
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="app" id="app">
+    <!-- WELCOME -->
+    <section id="welcome" class="welcome" aria-hidden="false">
+      <div class="stage">
+        <div class="logo3d" aria-hidden="true">
+          <!-- split text into spans to give 3D float illusion -->
+          <span>M</span><span>i</span><span>k</span><span>e</span><span>j</span><span>a</span><span>y</span>
+          &nbsp;
+          <span>V</span><span>e</span><span>n</span><span>t</span><span>u</span><span>r</span><span>e</span><span>s</span>
+        </div>
+        <p class="lead">Welcome to Mikejay Ventures</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="to-register">Create account</button>
+        </div>
+      </div>
+      <footer class="welcome-footer">Created by Frimpong Jeffrey</footer>
+    </section>
+
+    <!-- REGISTER / CREATE ACCOUNT -->
+    <section id="register" style="display:none;padding-top:48px;">
+      <div class="card">
+        <h2 style="margin-top:0;font-size:24px;font-weight:900;font-style:italic;">Create your account</h2>
+        <p class="muted">Please fill all fields to create your account.</p>
+        <form id="registerForm" novalidate>
+          <div class="form-grid" style="margin-top:14px">
+            <div>
+              <label for="fullname">Full name</label>
+              <input id="fullname" type="text" required placeholder="e.g. Kofi Addo" />
+            </div>
+            <div>
+              <label for="username">Preferred username</label>
+              <input id="username" type="text" required placeholder="username" />
+            </div>
+            <div>
+              <label for="location">Location</label>
+              <input id="location" type="text" required placeholder="City, Country" />
+            </div>
+            <div>
+              <label for="reason">Reason for account</label>
+              <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px">
+                <label style="font-weight:700"><input type="radio" name="reason" value="I want to patronize goods" required> I want to patronize goods</label>
+                <label style="font-weight:700"><input type="radio" name="reason" value="I am glancing through your collections"> I am glancing through your collections</label>
+              </div>
+            </div>
+            <div class="full">
+              <label for="password">Password</label>
+              <input id="password" type="password" required placeholder="Choose a secure password" />
+            </div>
+          </div>
+
+          <div style="margin-top:18px;display:flex;justify-content:flex-end;gap:10px">
+            <button type="button" class="btn btn-ghost" id="back-welcome">Back</button>
+            <button type="submit" class="btn btn-primary">Create account</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- HOMEPAGE -->
+    <section id="home" style="display:none;min-height:100vh;">
+      <header>
+        <div style="margin-right:auto"></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button id="theme-toggle" class="btn">Toggle theme</button>
+        </div>
+      </header>
+
+      <main>
+        <div class="top-right">
+          <div id="userTag" class="username-tag">Guest</div>
+          <div class="menu-btn">
+            <button id="menuToggle" aria-haspopup="true">Menu ▾</button>
+            <div class="menu-dropdown" id="menuDrop">
+              <button class="btn" data-nav="about">About</button>
+              <button class="btn" data-nav="contact">Contact us</button>
+            </div>
+          </div>
+        </div>
+
+        <h1 style="font-size:32px;">Welcome to your homepage</h1>
+        <p class="muted">Explore our goods below.</p>
+
+        <section style="margin-top:20px">
+          <!-- goods listed three each vertical line -> three columns each with vertical list -->
+          <div class="goods-grid">
+            <div class="product">
+              <div>Maul Hammer</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Heavy-duty maul for driving stakes and demolition</div>
+            </div>
+            <div class="product">
+              <div>Chisel</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Precision chisels for carpentry and shaping</div>
+            </div>
+            <div class="product">
+              <div>Mallet</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Wooden mallet for delicate work and joinery</div>
+            </div>
+
+            <!-- repeat the three vertically in each column to satisfy "three each vertical line" -->
+            <div class="product">
+              <div>Maul Hammer</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Heavy-duty maul for driving stakes and demolition</div>
+            </div>
+            <div class="product">
+              <div>Chisel</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Precision chisels for carpentry and shaping</div>
+            </div>
+            <div class="product">
+              <div>Mallet</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Wooden mallet for delicate work and joinery</div>
+            </div>
+
+            <div class="product">
+              <div>Maul Hammer</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Heavy-duty maul for driving stakes and demolition</div>
+            </div>
+            <div class="product">
+              <div>Chisel</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Precision chisels for carpentry and shaping</div>
+            </div>
+            <div class="product">
+              <div>Mallet</div>
+              <div style="margin-top:10px;font-size:13px;opacity:0.85">Wooden mallet for delicate work and joinery</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">&copy; Mikejay Ventures</footer>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="about" style="display:none">
+      <button class="page-back" id="about-back">← Home</button>
+      <div style="max-width:900px;margin:40px auto;background:rgba(255,255,255,0.7);padding:26px;border-radius:12px;backdrop-filter:blur(8px)">
+        <h2>About Mikejay Ventures</h2>
+        <p>At Mikejay ventures, our mission is to deliver high-quality products and services that elevate your experience. We are committed to excellence, integrity, and customer satisfaction. Our team of dedicated professionals is passionate about what they do and strives to exceed your expectations every time.</p>
+
+        <h3>Our Services</h3>
+        <p>We offer a range of services designed to cater to diverse needs:</p>
+        <p>- All these services falls under one umbrella, delivering hardwares such as doorlocks, claw hammers, glues, pincers, spinners and other such tools and materials</p>
+
+        <h3>Why Choose Us?</h3>
+        <ul>
+          <li><strong>Expert Team:</strong> Our skilled professionals bring years of experience and knowledge to the table.</li>
+          <li><strong>Customer-Centric Approach:</strong> We prioritize your needs and work tirelessly to ensure your satisfaction.</li>
+          <li><strong>Quality Assurance:</strong> We adhere to the highest standards in all our offerings, ensuring top-notch quality.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="contact" style="display:none">
+      <button class="page-back" id="contact-back">← Home</button>
+      <div style="max-width:900px;margin:40px auto;background:rgba(255,255,255,0.9);padding:26px;border-radius:12px;backdrop-filter:blur(6px)">
+        <h2>Contact us</h2>
+        <p>If you have any inquiries or require assistance, please don’t hesitate to reach out:</p>
+        <ul>
+          <li><strong>Email:</strong> Mikejay82@gmail.com</li>
+          <li><strong>Phone:</strong> 0243905338 / 0594854532</li>
+          <li><strong>WhatsApp:</strong> http://wa.me/+233243905338</li>
+        </ul>
+        <p>Thank you for considering Mikejay ventures. We look forward to serving you!</p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // Simple SPA navigation and state
+    const welcome = document.getElementById('welcome');
+    const register = document.getElementById('register');
+    const home = document.getElementById('home');
+    const about = document.getElementById('about');
+    const contact = document.getElementById('contact');
+
+    const toRegister = document.getElementById('to-register');
+    const backWelcome = document.getElementById('back-welcome');
+    const regForm = document.getElementById('registerForm');
+    const userTag = document.getElementById('userTag');
+    const menuToggle = document.getElementById('menuToggle');
+    const menuDrop = document.getElementById('menuDrop');
+    const themeToggle = document.getElementById('theme-toggle');
+
+    // Show sections
+    function show(s){
+      [welcome,register,home,about,contact].forEach(el=>el.style.display='none');
+      s.style.display='block';
+      window.scrollTo(0,0);
+    }
+
+    toRegister.addEventListener('click',()=> show(register));
+    backWelcome.addEventListener('click',()=> show(welcome));
+
+    regForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      // gather values
+      const full = document.getElementById('fullname').value.trim();
+      const user = document.getElementById('username').value.trim();
+      const loc = document.getElementById('location').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const reason = Array.from(document.querySelectorAll('input[name=reason]')).find(r=>r.checked);
+
+      if(!full||!user||!loc||!pass||!reason){
+        alert('Please complete all fields and choose a reason for account.');
+        return;
+      }
+
+      // store minimal user info in localStorage (for demo only)
+      const profile = {full, user, loc, reason: reason.value};
+      localStorage.setItem('mj_profile', JSON.stringify(profile));
+
+      // set username tag and go to homepage
+      userTag.textContent = user;
+      show(home);
+    });
+
+    // Menu toggle
+    menuToggle.addEventListener('click', ()=>{
+      menuDrop.classList.toggle('show');
+    });
+
+    // navigation from menu
+    document.querySelectorAll('#menuDrop button[data-nav]').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        const nav = e.currentTarget.getAttribute('data-nav');
+        if(nav==='about'){
+          show(about);
+        } else if(nav==='contact'){
+          show(contact);
+        }
+        menuDrop.classList.remove('show');
+      });
+    });
+
+    // back buttons on about/contact
+    document.getElementById('about-back').addEventListener('click', ()=> show(home));
+    document.getElementById('contact-back').addEventListener('click', ()=> show(home));
+
+    // theme toggle
+    themeToggle.addEventListener('click', ()=>{
+      const el = document.documentElement;
+      const current = el.getAttribute('data-theme');
+      if(current === 'light') el.setAttribute('data-theme','dark'); else el.setAttribute('data-theme','light');
+    });
+
+    // on load, if profile exists auto-fill
+    window.addEventListener('load', ()=>{
+      const p = JSON.parse(localStorage.getItem('mj_profile') || 'null');
+      if(p){
+        userTag.textContent = p.user || 'Guest';
+        show(home);
+      } else {
+        show(welcome);
+      }
+    });
+
+    // small UX: close menu if clicked outside
+    document.addEventListener('click', (e)=>{
+      if(!menuDrop.contains(e.target) && !menuToggle.contains(e.target)) menuDrop.classList.remove('show');
+    });
+  </script>
+</body>
+</html>
